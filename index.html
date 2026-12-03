@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок РКИ: Кот Ворюга</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5; /* Индиго */
+            --primary-hover: #4338CA;
+            --secondary: #F97316; /* Оранжевый (для кота) */
+            --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e0e7ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --success: #059669;
+            --error: #DC2626;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.7;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Фоновый кот */
+        .bg-cat {
+            position: fixed;
+            bottom: -20px;
+            right: -20px;
+            width: 450px;
+            height: 450px;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+            transition: all 0.5s ease;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        /* Навигация (Вкладки) */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 2px solid transparent;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn:hover {
+            background-color: #fff;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Контент вкладок */
+        .tab-content {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стили для текста */
+        .text-content h2 { color: var(--primary); text-align: center; margin-top: 0; font-weight: 800; margin-bottom: 5px; }
+        .text-content p { margin-bottom: 18px; text-align: justify; font-size: 1.1rem; }
+        .dialog { margin-left: 20px; margin-bottom: 12px; font-style: italic; color: var(--text-muted); }
+
+        /* Бейдж уровня ТРКИ */
+        .level-badge-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .level-badge {
+            background-color: #E0E7FF;
+            color: var(--primary);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            border: 2px solid #C7D2FE;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Стили для заданий */
+        .task-title { color: var(--primary); font-weight: 800; border-bottom: 3px solid #E0E7FF; padding-bottom: 10px; margin-top: 0; margin-bottom: 25px; }
+        .task { margin-bottom: 35px; padding-bottom: 25px; border-bottom: 1px solid var(--border); }
+        .task:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .question { margin-bottom: 15px; font-weight: 700; font-size: 1.1rem; }
+
+        input[type="text"], select {
+            width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+            font-size: 1rem; font-family: inherit; background-color: #F9FAFB;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus, select:focus {
+            outline: none; border-color: var(--primary); background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        button.btn-check, button.btn-action {
+            background-color: var(--primary); color: white; border: none; padding: 14px 28px;
+            border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 700;
+            font-family: inherit; transition: all 0.3s; margin-top: 10px;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+        button.btn-check:hover, button.btn-action:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        button.btn-delete { background-color: var(--error); padding: 8px 14px; font-size: 0.85rem; margin: 0; border-radius: 8px; box-shadow: none;}
+
+        .result { margin-top: 15px; font-weight: 700; padding: 15px; border-radius: 12px; }
+        .success { color: var(--success); background-color: #ECFDF5; border: 1px solid #A7F3D0; }
+        .error { color: var(--error); background-color: #FEF2F2; border: 1px solid #FECACA; }
+
+        .matching-item { display: flex; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .matching-item span.number { width: 25px; font-weight: 800; color: var(--primary); }
+
+        /* Стили для Словаря */
+        .dictionary-form { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap; }
+        .dictionary-form input { flex: 1; min-width: 200px; }
+        .dictionary-list { list-style-type: none; padding: 0; margin: 0; }
+        .dictionary-list li {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid var(--border); background: #F9FAFB;
+            border-radius: 12px; margin-bottom: 12px; transition: transform 0.2s;
+        }
+        .dictionary-list li:hover { transform: translateX(5px); background: #F3F4F6; }
+        .dictionary-list li strong { color: var(--primary); font-size: 1.1rem; }
+        .empty-msg { color: var(--text-muted); font-style: italic; text-align: center; padding: 20px; }
+
+        /* Стили для Карточек (Флеш-карты) */
+        .flashcard-container {
+            perspective: 1000px; display: flex; flex-direction: column; align-items: center; margin-top: 30px;
+        }
+        .flashcard {
+            width: 100%; max-width: 450px; height: 280px; cursor: pointer; position: relative;
+            transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center; font-size: 2rem; font-weight: 800;
+        }
+        .flashcard-front { background: linear-gradient(135deg, var(--primary), #818CF8); color: white; }
+        .flashcard-back { background-color: #fff; color: var(--primary); border: 3px solid var(--primary); transform: rotateY(180deg); font-size: 1.8rem; }
+        .flashcard-controls { margin-top: 25px; }
+    </style>
+</head>
+<body>
+
+<!-- Фоновый кот (SVG) -->
+<svg class="bg-cat" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 190 C60 190 30 160 30 120 C30 90 50 70 70 50 C70 30 60 10 50 0 C70 0 90 10 100 30 C110 10 130 0 150 0 C140 10 130 30 130 50 C150 70 170 90 170 120 C170 160 140 190 100 190 Z" fill="var(--secondary)"/>
+    <ellipse cx="75" cy="80" rx="8" ry="10" fill="#fff" fill-opacity="0.8"/>
+    <ellipse cx="125" cy="80" rx="8" ry="10" fill="#fff" fill-opacity="0.8"/>
+    <ellipse cx="75" cy="80" rx="3" ry="8" fill="#1F2937"/>
+    <ellipse cx="125" cy="80" rx="3" ry="8" fill="#1F2937"/>
+    <path d="M95 100 L105 100 L100 108 Z" fill="#FCA5A5"/>
+    <path d="M60 100 L30 95 M60 108 L25 108 M60 116 L30 121" stroke="#fff" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M140 100 L170 95 M140 108 L175 108 M140 116 L170 121" stroke="#fff" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M30 170 C0 170 -20 140 0 120" stroke="var(--secondary)" stroke-width="15" fill="none" stroke-linecap="round"/>
+</svg>
+
+<div class="container">
+    <div class="header">
+        <h1>Кот Ворюга</h1>
+        <p>Интерактивный урок по рассказу К. Паустовского</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tab-text', this)">📖 Текст</button>
+        <button class="tab-btn" onclick="openTab('tab-tasks', this)">✍️ Задания</button>
+        <button class="tab-btn" onclick="openTab('tab-dictionary', this)">📚 Мой словарь</button>
+        <button class="tab-btn" onclick="openTab('tab-flashcards', this)">🔄 Карточки</button>
+    </div>
+
+    <!-- Вкладка 1: Текст -->
+    <div id="tab-text" class="tab-content active text-content">
+        <h2>Кот Ворюга</h2>
+        
+        <!-- Бейдж уровня ТРКИ -->
+        <div class="level-badge-container">
+            <div class="level-badge">
+                <span>🎓</span> Уровень: B1–B2 (ТРКИ-1 / ТРКИ-2)
+            </div>
+        </div>
+
+        <p style="text-align: center; color: var(--text-muted); font-style: italic; margin-bottom: 30px;">(По рассказу К. Паустовского)</p>
+        
+        <p>Дом был маленький. Он стоял в старом заброшенном саду. Ночью мы иногда просыпались от стука яблок, падавших с веток на крышу. В доме мы только ночевали. Все дни, с утра до темноты, мы проводили на берегу озера, где купались, ловили рыбу, варили на костре уху. Возвращались мы вечером, усталые, обгоревшие на солнце, со связкой серебристой рыбы. И каждый раз нас встречали рассказами о том, что у нас воровал рыжий кот, которого в деревне звали Ворюгой.</p>
+        
+        <p>Это был кот – бродяга и бандит. Он воровал всё: рыбу, мясо, сметану и хлеб. При этом он так ловко прятался, что никто его толком не видел. Нам очень хотелось поймать Ворюгу и выдрать как следует. Однажды утром, когда мы ещё завтракали, деревенские мальчишки прибежали к нам и сказали, что кот бежал на рассвете по деревне с большой связкой рыбы в зубах. Эту рыбу мы принесли с озера вчера вечером. Это было уже не воровство, а грабёж. Мы были возмущены и поклялись поймать и наказать бандита. Мальчишки вызвались нам помогать.</p>
+        
+        <p>Кот попался этим же вечером. Он украл с нашего стола, что стоял около домика, кусок колбасы и, несмотря на наши крики, полез с ним на дерево. Мы стали трясти дерево изо всех сил. Кот сердито завыл. Но вот сначала упала колбаса, а потом сорвался и кот. Упав на землю, он подпрыгнул, как футбольный мяч, и умчался под дом через узкий лаз.</p>
+        
+        <p>Мы закрыли лаз рыболовной сетью и стали ждать. Кот не выходил. При этом он беспрерывно выл, как подземный дух, и это действовало нам на нервы. Тогда мы позвали Лёньку, самого ловкого и сообразительного среди деревенских мальчишек. Лёнька взял тонкую бечёвку, прикрепил к ней рыбку и бросил её через лаз под дом. Вой тут же прекратился – кот схватил рыбку. Лёнька тянул бечёвку, кот сопротивлялся, но рыбу не выпускал. В конце концов его голова с рыбой в зубах показалась из лаза. Лёнька схватил его и поднял над землёй. Мы впервые рассмотрели ворюгу. Это был тощий, несмотря на постоянное воровство, рыжий кот с разорванным ухом и коротким, видимо, оторванным хвостом.</p>
+        
+        <div class="dialog">– Что с ним делать? – спросил Лёнька. – Кот ждал, закрыв глаза и прижав уши.</div>
+        <div class="dialog">– Выдрать! – сказал я.</div>
+        <div class="dialog">– Не поможет. У него характер такой. Попробуйте его накормить как следует, – предложил Лёнька. – Мы так и сделали.</div>
+        
+        <p>Посадили кота в чулан и дали ему замечательный ужин: мясо, рыбу, сырники со сметаной.</p>
+        
+        <p>Кот ел больше часа, и когда мы открыли дверь, он никуда не пытался бежать, вышел из чулана медленно и потягиваясь, сел около дома и стал умываться, поглядывая на нас наглыми нахальными глазами. Он остался у нас жить и перестал воровать. Он стал ходить по дому и по саду, как хозяин и сторож.</p>
+        
+        <p>Однажды на наш стол в саду залезли куры и стали клевать из тарелок гречневую кашу. Кот с возмущённым воем бросился на них. Куры подняли страшный шум и крик, убегая от кота. Быстрее всех бежал петух, но его догнал кот. Он мчался с ним рядом и бил лапой по спине. С тех пор куры боялись воровать и разбегались, только увидев кота. И мы переименовали его из Ворюги в Милиционера.</p>
+    </div>
+
+    <!-- Вкладка 2: Задания -->
+    <div id="tab-tasks" class="tab-content">
+        <h2 class="task-title">Интерактивные задания</h2>
+        
+        <!-- Задание 2 -->
+        <div class="task" id="task2">
+            <p class="question">Задание № 2. Подберите антонимы к следующим словам (только прилагательные):</p>
+            <div class="matching-item"><span class="number">1.</span> <b>домашний</b> кот – <input type="text" id="t2-1" placeholder="Ваш ответ" style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">2.</span> <b>маленький</b> дом – <input type="text" id="t2-2" placeholder="Ваш ответ" style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">3.</span> <b>страшный</b> шум – <input type="text" id="t2-3" placeholder="Ваш ответ" style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">4.</span> <b>тощий</b> кот – <input type="text" id="t2-4" placeholder="Ваш ответ" style="width: 200px;"></div>
+            <button class="btn-check" onclick="checkTask2()">Проверить</button>
+            <div class="result" id="res-task2"></div>
+        </div>
+
+        <!-- Задание 3 -->
+        <div class="task" id="task3">
+            <p class="question">Задание № 3. Назовите формы совершенного вида для следующих глаголов:</p>
+            <div class="matching-item"><span class="number">1.</span> воровать – <input type="text" id="t3-1" placeholder="..." style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">2.</span> ловить – <input type="text" id="t3-2" placeholder="..." style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">3.</span> падать – <input type="text" id="t3-3" placeholder="..." style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">4.</span> находить – <input type="text" id="t3-4" placeholder="..." style="width: 200px;"></div>
+            <div class="matching-item"><span class="number">5.</span> прятаться – <input type="text" id="t3-5" placeholder="..." style="width: 200px;"></div>
+            <button class="btn-check" onclick="checkTask3()">Проверить</button>
+            <div class="result" id="res-task3"></div>
+        </div>
+
+        <!-- Задание 4 -->
+        <div class="task" id="task4">
+            <p class="question">Задание № 4. Дополните словосочетания подходящими по смыслу словами:</p>
+            <p style="margin-top: -10px; margin-bottom: 15px; color: var(--text-muted); font-size: 0.95rem;"><i>(серебристый, маленький, заброшенный, рыжий, страшный, рыболовный)</i></p>
+            <div class="matching-item"><span class="number">1.</span> <select id="t4-1" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристая">серебристая</option><option value="маленькая">маленькая</option><option value="заброшенная">заброшенная</option><option value="рыжая">рыжая</option><option value="страшная">страшная</option><option value="рыболовная">рыболовная</option></select> рыба</div>
+            <div class="matching-item"><span class="number">2.</span> <select id="t4-2" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристый">серебристый</option><option value="маленький">маленький</option><option value="заброшенный">заброшенный</option><option value="рыжий">рыжий</option><option value="страшный">страшный</option><option value="рыболовный">рыболовный</option></select> дом</div>
+            <div class="matching-item"><span class="number">3.</span> <select id="t4-3" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристая">серебристая</option><option value="маленькая">маленькая</option><option value="заброшенная">заброшенная</option><option value="рыжая">рыжая</option><option value="страшная">страшная</option><option value="рыболовная">рыболовная</option></select> сеть</div>
+            <div class="matching-item"><span class="number">4.</span> <select id="t4-4" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристый">серебристый</option><option value="маленький">маленький</option><option value="заброшенный">заброшенный</option><option value="рыжий">рыжий</option><option value="страшный">страшный</option><option value="рыболовный">рыболовный</option></select> сад</div>
+            <div class="matching-item"><span class="number">5.</span> <select id="t4-5" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристый">серебристый</option><option value="маленький">маленький</option><option value="заброшенный">заброшенный</option><option value="рыжий">рыжий</option><option value="страшный">страшный</option><option value="рыболовный">рыболовный</option></select> кот</div>
+            <div class="matching-item"><span class="number">6.</span> <select id="t4-6" style="width: 200px;"><option value="">-- выберите --</option><option value="серебристый">серебристый</option><option value="маленький">маленький</option><option value="заброшенный">заброшенный</option><option value="рыжий">рыжий</option><option value="страшный">страшный</option><option value="рыболовный">рыболовный</option></select> шум</div>
+            <button class="btn-check" onclick="checkTask4()">Проверить</button>
+            <div class="result" id="res-task4"></div>
+        </div>
+    </div>
+
+    <!-- Вкладка 3: Словарь -->
+    <div id="tab-dictionary" class="tab-content">
+        <h2 class="task-title">Мой словарь</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Добавляйте незнакомые слова из текста и их перевод на английский язык.</p>
+        
+        <div class="dictionary-form">
+            <input type="text" id="word-input" placeholder="Русское слово">
+            <input type="text" id="translation-input" placeholder="English translation">
+            <button class="btn-action" onclick="addWordManual()">Добавить</button>
+        </div>
+
+        <ul class="dictionary-list" id="dictionary-list">
+            <!-- Список слов будет генерироваться через JS -->
+        </ul>
+    </div>
+
+    <!-- Вкладка 4: Карточки -->
+    <div id="tab-flashcards" class="tab-content">
+        <h2 class="task-title">Карточки для повторения</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Нажмите на карточку, чтобы перевернуть её и проверить свой перевод.</p>
+        
+        <div id="flashcard-empty-msg" class="empty-msg" style="display: none;">
+            Ваш словарь пуст. Добавьте слова на вкладке "Мой словарь".
+        </div>
+
+        <div class="flashcard-container" id="flashcard-container" style="display: none;">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="flashcard-front" id="card-front">Слово</div>
+                <div class="flashcard-back" id="card-back">Перевод</div>
+            </div>
+            <div class="flashcard-controls">
+                <button class="btn-action" onclick="nextCard()">Следующее слово ➔</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Логика вкладок ---
+    function openTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+
+        if (tabId === 'tab-flashcards') {
+            initFlashcards();
+        }
+    }
+
+    // --- Задания 2, 3, 4 ---
+    function checkTask2() {
+        const answers = { 
+            "t2-1": ["бродячий", "уличный"], 
+            "t2-2": ["большой", "огромный"], 
+            "t2-3": ["тихий", "спокойный"], 
+            "t2-4": ["толстый", "жирный", "упитанный"] 
+        };
+        let correct = 0;
+        for (let key in answers) {
+            let input = document.getElementById(key);
+            let val = input.value.trim().toLowerCase();
+            
+            if (answers[key].some(ans => val.includes(ans)) && val.length > 0) {
+                input.style.borderColor = "var(--success)"; 
+                input.style.backgroundColor = "#ECFDF5"; 
+                correct++;
+            } else {
+                input.style.borderColor = "var(--error)"; 
+                input.style.backgroundColor = "#FEF2F2";
+            }
+        }
+        const res = document.getElementById("res-task2");
+        res.innerHTML = correct === 4 ? "Отлично! Все антонимы подобраны верно." : `Правильно: ${correct} из 4.`;
+        res.className = correct === 4 ? "result success" : "result error";
+    }
+
+    function checkTask3() {
+        const answers = { "t3-1": "своровать", "t3-2": "поймать", "t3-3": "упасть", "t3-4": "найти", "t3-5": "спрятаться" };
+        let correct = 0;
+        for (let key in answers) {
+            let input = document.getElementById(key);
+            if (input.value.trim().toLowerCase() === answers[key]) {
+                input.style.borderColor = "var(--success)"; input.style.backgroundColor = "#ECFDF5"; correct++;
+            } else {
+                input.style.borderColor = "var(--error)"; input.style.backgroundColor = "#FEF2F2";
+            }
+        }
+        const res = document.getElementById("res-task3");
+        res.innerHTML = correct === 5 ? "Верно! Вы отлично знаете виды глаголов." : `Правильно: ${correct} из 5.`;
+        res.className = correct === 5 ? "result success" : "result error";
+    }
+
+    function checkTask4() {
+        const answers = { "t4-1": "серебристая", "t4-2": "маленький", "t4-3": "рыболовная", "t4-4": "заброшенный", "t4-5": "рыжий", "t4-6": "страшный" };
+        let correct = 0;
+        for (let key in answers) {
+            let select = document.getElementById(key);
+            if (select.value === answers[key]) {
+                select.style.borderColor = "var(--success)"; select.style.backgroundColor = "#ECFDF5"; correct++;
+            } else {
+                select.style.borderColor = "var(--error)"; select.style.backgroundColor = "#FEF2F2";
+            }
+        }
+        const res = document.getElementById("res-task4");
+        res.innerHTML = correct === 6 ? "Отлично! Все словосочетания составлены верно." : `Правильно: ${correct} из 6.`;
+        res.className = correct === 6 ? "result success" : "result error";
+    }
+
+    // --- Логика Словаря (Ручное добавление) ---
+    let dictionary = JSON.parse(localStorage.getItem('rki_dictionary')) || [];
+
+    function renderDictionary() {
+        const list = document.getElementById('dictionary-list');
+        list.innerHTML = '';
+        
+        if (dictionary.length === 0) {
+            list.innerHTML = '<li class="empty-msg">Словарь пока пуст. Добавьте первое слово выше.</li>';
+            return;
+        }
+
+        dictionary.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div><strong>${item.word}</strong> — ${item.translation}</div>
+                <button class="btn-delete" onclick="deleteWord(${index})">Удалить</button>
+            `;
+            list.appendChild(li);
+        });
+    }
+
+    function addWordManual() {
+        const wordInput = document.getElementById('word-input');
+        const transInput = document.getElementById('translation-input');
+        const word = wordInput.value.trim();
+        const translation = transInput.value.trim();
+
+        if (word && translation) {
+            if (!dictionary.some(item => item.word.toLowerCase() === word.toLowerCase())) {
+                dictionary.push({ word, translation });
+                localStorage.setItem('rki_dictionary', JSON.stringify(dictionary));
+                wordInput.value = ''; transInput.value = '';
+                renderDictionary();
+            } else {
+                alert('Это слово уже есть в вашем словаре!');
+            }
+        } else {
+            alert('Пожалуйста, заполните оба поля.');
+        }
+    }
+
+    function deleteWord(index) {
+        dictionary.splice(index, 1);
+        localStorage.setItem('rki_dictionary', JSON.stringify(dictionary));
+        renderDictionary();
+        initFlashcards();
+    }
+
+    // --- Логика Карточек ---
+    let currentCardIndex = 0;
+
+    function initFlashcards() {
+        const container = document.getElementById('flashcard-container');
+        const emptyMsg = document.getElementById('flashcard-empty-msg');
+        
+        if (dictionary.length === 0) {
+            container.style.display = 'none';
+            emptyMsg.style.display = 'block';
+            return;
+        }
+
+        container.style.display = 'flex';
+        emptyMsg.style.display = 'none';
+
+        if (currentCardIndex >= dictionary.length) {
+            currentCardIndex = 0;
+        }
+
+        updateCardContent();
+    }
+
+    function updateCardContent() {
+        const card = document.getElementById('flashcard');
+        card.classList.remove('flipped');
+
+        const currentItem = dictionary[currentCardIndex];
+        document.getElementById('card-front').textContent = currentItem.word;
+        document.getElementById('card-back').textContent = currentItem.translation;
+    }
+
+    function flipCard() {
+        const card = document.getElementById('flashcard');
+        card.classList.toggle('flipped');
+    }
+
+    function nextCard() {
+        if (dictionary.length === 0) return;
+        currentCardIndex = (currentCardIndex + 1) % dictionary.length;
+        updateCardContent();
+    }
+
+    // Инициализация при загрузке
+    window.onload = () => {
+        renderDictionary();
+        initFlashcards();
+    };
+</script>
+
+</body>
+</html>
